@@ -2,8 +2,8 @@ import Phaser from "phaser";
 import { Player } from './player.js';
 import * as text from "./strings.js";
 import * as data from "./data.js";
+import * as html from "./html.js";
 
-// const WIDTH = 1080;
 const WIDTH = 1480;
 const HEIGHT = 720;
 const GREEN = 0x5CE65C;
@@ -34,34 +34,68 @@ class AimGame extends Phaser.Scene {
     };
   }
 
+  preload() {
+    this.load.image('coin', 'assets/coin.png');
+    this.load.image('settings', 'assets/settings.png');
+    this.load.image('green', 'assets/green.png');
+    this.load.image('forest', 'assets/forest.png');
+  }
+
   create() {
     this.state.gold = 0;
     this.config.diameter = 40;
 
-    this.goldText = this.add.text(20, 20, text.gold(this.state.gold), FONT_STYLE);
+    // UI elements
+
+    // Background
+    this.bg = this.add.image(0, 0, 'forest')
+      .setOrigin(0, 0);
+    this.bg.setDisplaySize(
+      this.config.width,
+      this.config.height
+    );
+    this.bg.setAlpha(0.1);
+
+    // Top right
+    this.goldIcon = this.add.sprite(25, 36, 'coin').setScale(0.25)
+    this.goldText = this.add.text(45, 20, text.gold(this.state.gold), FONT_STYLE);
+
+    // Top middle
     this.levelText = this.add.text(this.config.width / 2, 20, text.level(this.state.level), FONT_STYLE).setOrigin(0.5, 0);
     this.levelProgressText = this.add.text(this.config.width / 2, 70, text.levelProgress(0, data.calculateLevelTotal(this.state.level)), FONT_STYLE)
       .setOrigin(0.5, 0);
-    this.startChallengeBtn = this.add.text(this.config.width / 2, 120, "Start Challenge", FONT_STYLE)
-      .setOrigin(0.5, 0).setInteractive().on("pointerdown", () => this.startChallenge()).setVisible(false);
+    this.startChallengeBtn = this.add.text(this.config.width / 2, 70, "Start Challenge", FONT_STYLE)
+      .setOrigin(0.5, 0).setInteractive({ useHandCursor: true }).on("pointerdown", () => this.startChallenge()).setVisible(false);
     this.timeText = this.add.text(this.config.width / 2, 120, "", FONT_STYLE)
       .setOrigin(0.5, 0).setVisible(false);
+
+    // Top right
+    this.settingsIcon = this.add.sprite(this.config.width - 20, 30, 'settings').setScale(0.25).setOrigin(1, 0).setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.toggleSettings());
+
+    // Bottom right
     this.inventoryBtn = this.add.text(this.config.width - 20, this.config.height - 20, "Inventory", FONT_STYLE)
-      .setOrigin(1, 1).setInteractive().on("pointerdown", () => this.openInventory());
+      .setOrigin(1, 1).setInteractive({ useHandCursor: true }).on("pointerdown", () => this.toggleInventory());
     const dmgRange = this.player.calculateDamage();
     this.totalDmgText = this.add.text(this.config.width - 200, this.config.height - 20, text.totalDmg(dmgRange), FONT_STYLE)
       .setOrigin(1, 1);
 
+    this.updateUI();
     this.spawn();
   }
 
   spawn() {
-    this.target = this.add.circle(
+    // this.target = this.add.circle(
+    //   400,
+    //   300,
+    //   this.config.diameter,
+    //   YELLOW
+    // );
+    this.target = this.add.sprite(
       400,
       300,
-      this.config.diameter,
-      YELLOW
-    );
+      "green"
+    ).setScale(this.config.diameter / 100);
 
     this.target.setInteractive();
 
@@ -69,12 +103,8 @@ class AimGame extends Phaser.Scene {
       this.hitTarget();
     });
   }
-  
-  hitTarget() {
-    const damage = this.player.hit();
-    this.state.gold += 1;
-    this.state.levelProgress += damage;
 
+  updateUI() {
     const levelTotal = data.calculateLevelTotal(this.state.level);
 
     if (this.state.levelProgress >= levelTotal) {
@@ -82,11 +112,20 @@ class AimGame extends Phaser.Scene {
         this.finishChallenge(true);
       } else {
         this.startChallengeBtn.setVisible(true);
+        this.levelProgressText.setVisible(false);
       }
     }
 
     this.goldText.setText(text.gold(this.state.gold));
     this.levelProgressText.setText(text.levelProgress(Math.min(this.state.levelProgress, levelTotal), levelTotal))
+  }
+
+  hitTarget() {
+    const damage = this.player.hit();
+    this.state.gold += 1;
+    this.state.levelProgress += damage;
+
+    this.updateUI();
 
     const damageText = this.add.text(this.levelProgressText.x + 200, this.levelProgressText.y, `+${damage}`, {
       fontSize: "32px",
@@ -98,23 +137,24 @@ class AimGame extends Phaser.Scene {
       duration: 800,
       ease: 'Power2',
       onComplete: () => {
-          damageText.destroy();
+        damageText.destroy();
       }
     });
 
     this.target.x = Phaser.Math.Between(this.config.diameter, WIDTH - this.config.diameter);
     this.target.y = Phaser.Math.Between(this.config.diameter + 50, HEIGHT - this.config.diameter);
 
-    this.tweens.add({
-      targets: this.target,
-      scale: 1.3,
-      duration: 50,
-      yoyo: true
-    });
+    // this.tweens.add({
+    //   targets: this.target,
+    //   scale: 1.3,
+    //   duration: 50,
+    //   yoyo: true
+    // });
   }
 
   startChallenge() {
     this.startChallengeBtn.setVisible(false);
+    this.levelProgressText.setVisible(true);
     this.challenge.inChallenge = true;
     this.challenge.totalTime = 20;
     this.state.levelProgress = 0;
@@ -134,7 +174,6 @@ class AimGame extends Phaser.Scene {
     this.challenge.timer.remove();
     this.challenge.inChallenge = false;
     this.timeText.destroy();
-    console.log("WIN? " + win);
     if (win) {
       this.state.level += 1;
       this.levelText.setText(text.level(this.state.level));
@@ -149,18 +188,62 @@ class AimGame extends Phaser.Scene {
   updateTimer() {
     this.challenge.totalTime--;
     if (this.challenge.totalTime < 0) this.challenge.totalTime = 0;
-    
+
     this.timeText.setText(`${this.challenge.totalTime.toString().padStart(2, '0')}`);
-    
+
     if (this.challenge.totalTime === 0) {
       this.finishChallenge(false);
     }
   }
 
-  openInventory() {
-    this.inventoryOpen = true;
-    this.add.dom(100, 100, 'div', 'background: lime; width: 200px;', 'Hello Phaser');
+  toggleInventory() {
+    this.inventoryOpen = !this.inventoryOpen;
+    if (this.inventoryOpen) {
+      this.inventoryWindow = this.add.dom(100, 100, 'div', 'background: lime; width: 200px;', 'Hello Phaser');
+    } else if (this.inventoryWindow) {
+      this.inventoryWindow.destroy();
+      this.inventoryWindow = null;
+    }
   }
+
+  toggleSettings() {
+    this.settingsOpen = !this.settingsOpen;
+    if (this.settingsOpen) {
+      this.backdrop = this.add.dom(0, 0)
+        .createFromHTML(`
+          <div class="backdrop"></div>
+        `);
+      this.backdrop.node.addEventListener('click', () => {
+        this.closeSettings();
+      });
+      this.settingsWindow = this.add.dom(this.config.width / 2, this.config.height / 2).createFromHTML(html.settingsWindowHtml)
+      const sensitivity = this.settingsWindow.getChildByID("sensitivity");
+      const sensitivityValue = this.settingsWindow.getChildByID("sensitivity-value");
+      sensitivity.addEventListener("input", () => {
+        sensitivityValue.innerText = Number(sensitivity.value).toFixed(1);
+      });
+
+      const closeButton = this.settingsWindow.getChildByID("close-button");
+      closeButton.addEventListener("click", () => {
+        this.closeSettings();
+      });
+    } else if (this.settingsWindow) {
+      this.closeSettings();
+    }
+  }
+
+  closeSettings() {
+    if (this.settingsWindow) {
+      this.settingsWindow.destroy();
+      this.settingsWindow = null;
+    }
+    if (this.backdrop) {
+      this.backdrop.destroy();
+      this.backdrop = null;
+    }
+    this.settingsOpen = false;
+  }
+
 }
 
 const config = {
@@ -175,7 +258,7 @@ const config = {
   scene: AimGame
 };
 
-// new Phaser.Game(config);
+// TODO: figure out how to properly wait for font to load
 window.addEventListener('load', () => {
   new Phaser.Game(config);
 });

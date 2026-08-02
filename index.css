@@ -1,21 +1,115 @@
 @font-face {
-    font-family: 'Maplestory';
-    font-weight: 300;
-    font-style: normal;
-    font-display: swap;
-    src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.woff2') format('woff2'),
-         url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.woff') format('woff'),
-         url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.otf') format('opentype'),
-         url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.ttf') format('truetype');
+  font-family: 'Maplestory';
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.woff2') format('woff2'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.woff') format('woff'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.otf') format('opentype'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.ttf') format('truetype');
 }
 
 @font-face {
-    font-family: 'Maplestory';
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-    src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff2') format('woff2'),
-         url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff') format('woff'),
-         url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.otf') format('opentype'),
-         url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.ttf') format('truetype');
+  font-family: 'Maplestory';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff2') format('woff2'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff') format('woff'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.otf') format('opentype'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.ttf') format('truetype');
+}
+
+body {
+  font-family: 'Maplestory';
+}
+
+#close-button {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+}
+
+.settings-panel {
+  width: 420px;
+  padding: 30px;
+  background: #F1E2B8;
+  border: 5px solid #C4A66A;
+  border-radius: 12px;
+  color: #333;
+  position: relative;
+}
+
+.settings-panel h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  letter-spacing: 3px;
+}
+
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+
+label {
+  font-size: 18px;
+}
+
+
+select {
+  width: 160px;
+  padding: 10px;
+  background: #8F6A3B;
+  color: white;
+  border: 1px solid #777;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+
+input[type="range"] {
+  width: 180px;
+  accent-color: #8F6A3B;
+}
+
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  background: #8F6A3B;
+  border: 2px solid #6B4A27;
+  color: #F1E2B8;
+  border-radius: 6px;
+  font-size: 18px;
+  cursor: pointer;
+  font-family: 'Maplestory';
+}
+
+button:hover {
+  filter: brightness(1.2);
+}
+
+.backdrop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000;
+  opacity: 0.5;
 }
